@@ -1,0 +1,941 @@
+/* =========================================================
+   دانشگاه یاسوج — styles.css
+   ساختار فایل:
+   1) فونت و متغیرهای پایه (Design Tokens)
+   2) ریست و قواعد عمومی
+   3) هدر و ناوبری
+   4) بخش خانه (Hero + پس‌زمینه چرخ‌دنده‌ای متحرک)
+   5) بخش درباره دانشگاه + آمار
+   6) بخش دانشکده‌ها (کارت‌ها)
+   7) بخش تماس با ما (نقشه محوشونده)
+   8) فوتر
+   9) واکنش‌گرا (Responsive) و افکت‌های حرکتی
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+
+/* -----------------------------------------------------------
+   1) DESIGN TOKENS
+   لایه اول: پالت خام رنگی — همون چیزیه که کاربر داده.
+   اگر فقط می‌خوای رنگ‌بندی کل سایت رو عوض کنی، *فقط* این ۵ خط رو تغییر بده،
+   بقیه‌ی فایل به‌صورت خودکار آپدیت می‌شه چون همه‌جا از متغیرهای معنایی
+   (لایه دوم) استفاده شده که به این ۵ رنگ وصل هستن.
+----------------------------------------------------------- */
+:root {
+  --molten-lava:     #780000;
+  --brick-red:        #c1121f;
+  --papaya-whip:      #fdf0d5;
+  --deep-space-blue:  #003049;
+  --steel-blue:        #669bbc;
+
+  /* لایه دوم: توکن‌های معنایی — این‌ها در کل فایل استفاده می‌شن.
+     برای تغییر «نقش» یک رنگ (مثلاً کدام رنگ پس‌زمینه هدر باشد)
+     کافیه فقط همین‌جا مقدار رو عوض کنی. */
+  --color-bg:              var(--papaya-whip);
+  --color-surface:         #ffffff;
+  --color-surface-alt:     #fbe9d0;
+
+  --color-text:            var(--deep-space-blue);
+  --color-text-soft:       #3d5568;
+  --color-text-on-dark:    var(--papaya-whip);
+
+  --color-primary:         var(--deep-space-blue);
+  --color-primary-soft:    var(--steel-blue);
+  --color-accent:          var(--brick-red);
+  --color-accent-strong:   var(--molten-lava);
+
+  --color-header-bg:       var(--deep-space-blue);
+  --color-header-text:     var(--papaya-whip);
+  --color-nav-hover:       var(--brick-red);
+
+  --color-footer-bg:       var(--molten-lava);
+  --color-footer-text:     var(--papaya-whip);
+
+  --color-card-bg:         #ffffff;
+  --color-card-border:     #e7d9bd;
+
+  --shadow-sm:  0 2px 8px rgba(0, 48, 73, 0.10);
+  --shadow-md:  0 10px 30px rgba(0, 48, 73, 0.16);
+  --shadow-lg:  0 24px 60px rgba(0, 48, 73, 0.28);
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+
+  --font-base: 'Vazirmatn', Tahoma, sans-serif;
+
+  --container-width: 1180px;
+
+  --transition-fast: 180ms ease;
+  --transition-med:  380ms cubic-bezier(.22,.9,.32,1);
+  --transition-slow: 700ms cubic-bezier(.22,.9,.32,1);
+}
+
+/* -----------------------------------------------------------
+   2) ریست و قواعد عمومی
+----------------------------------------------------------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+
+body {
+  font-family: var(--font-base);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.9;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; text-decoration: none; }
+
+ul { list-style: none; }
+
+h1, h2, h3, h4 { font-weight: 800; color: var(--color-primary); }
+
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.section-heading {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  margin-bottom: 14px;
+}
+
+.section-sub {
+  color: var(--color-text-soft);
+  max-width: 640px;
+  margin-bottom: 44px;
+  font-size: 1.05rem;
+}
+
+section { position: relative; padding: 96px 0; }
+
+/* خط جداکننده تزئینی بین بخش‌ها که با رنگ استخوانی هماهنگه */
+.section-divider {
+  height: 3px;
+  width: 64px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-primary-soft));
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+/* فوکوس قابل مشاهده برای دسترسی‌پذیری با صفحه‌کلید */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* -----------------------------------------------------------
+   3) هدر و ناوبری
+----------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  inset-inline: 0;
+  top: 0;
+  z-index: 1000;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* افکت کوچک‌شدن هدر هنگام اسکرول — کاملاً با CSS (Scroll-driven Animations)
+   بدون جاوااسکریپت. در مرورگرهایی که این ویژگی جدید را پشتیبانی نمی‌کنند،
+   هدر فقط با اندازه‌ی ثابت اولیه نمایش داده می‌شود (تخریب امن). */
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: shrinkHeader linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 220px;
+  }
+}
+
+@keyframes shrinkHeader {
+  to {
+    height: 72px;
+    box-shadow: var(--shadow-md);
+    background: color-mix(in srgb, var(--color-header-bg) 96%, black 10%);
+  }
+}
+
+.header-inner {
+  width: 100%;
+  max-width: var(--container-width);
+  margin-inline: auto;
+  padding-inline: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo {
+  height: 52px;
+  width: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.35));
+  transition: transform var(--transition-med);
+}
+
+.brand:hover .brand-logo { transform: rotate(-12deg) scale(1.06); }
+
+.brand-titles { display: flex; flex-direction: column; }
+
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-header-text);
+}
+
+.brand-tagline {
+  font-size: 0.72rem;
+  color: color-mix(in srgb, var(--color-header-text) 70%, transparent);
+  letter-spacing: 0.02em;
+}
+
+.main-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.main-nav a {
+  position: relative;
+  display: inline-block;
+  padding: 10px 18px;
+  font-weight: 600;
+  font-size: 0.98rem;
+  border-radius: 999px;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.main-nav a::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  left: 18px;
+  bottom: 6px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--transition-fast);
+}
+
+.main-nav a:hover {
+  color: #fff;
+  background: color-mix(in srgb, var(--color-header-text) 12%, transparent);
+}
+
+.main-nav a:hover::after { transform: scaleX(1); }
+
+/* برجسته‌سازی لینک فعال منو — بدون جاوااسکریپت، با ترکیب :target و :has().
+   وقتی کاربر روی لینکی کلیک می‌کند (یا لینک یک بخش در نشانی صفحه باشد)،
+   همان بخش هدف (:target) می‌شود و لینک متناظرش در منو استایل فعال می‌گیرد.
+   در مرورگرهای بدون پشتیبانی از :has()، این افکت به‌سادگی نادیده گرفته می‌شود. */
+body:has(#home:target)      .main-nav a[href="#home"],
+body:has(#about:target)     .main-nav a[href="#about"],
+body:has(#faculties:target) .main-nav a[href="#faculties"],
+body:has(#contact:target)   .main-nav a[href="#contact"] {
+  color: #fff;
+  background: color-mix(in srgb, var(--color-header-text) 12%, transparent);
+}
+
+body:has(#home:target)      .main-nav a[href="#home"]::after,
+body:has(#about:target)     .main-nav a[href="#about"]::after,
+body:has(#faculties:target) .main-nav a[href="#faculties"]::after,
+body:has(#contact:target)   .main-nav a[href="#contact"]::after {
+  transform: scaleX(1);
+}
+
+/* پیش‌فرض صفحه (پیش از هر کلیکی): «خانه» به‌عنوان بخش فعال نشان داده می‌شود */
+body:not(:has(#about:target)):not(:has(#faculties:target)):not(:has(#contact:target)) .main-nav a[href="#home"] {
+  color: #fff;
+  background: color-mix(in srgb, var(--color-header-text) 12%, transparent);
+}
+body:not(:has(#about:target)):not(:has(#faculties:target)):not(:has(#contact:target)) .main-nav a[href="#home"]::after {
+  transform: scaleX(1);
+}
+
+/* checkbox واقعی از دید مخفی می‌شود؛ فقط برچسب (label) به‌عنوان دکمهٔ همبرگری دیده می‌شود */
+.nav-toggle-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.nav-toggle span {
+  width: 26px;
+  height: 2px;
+  background: var(--color-header-text);
+  border-radius: 2px;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+/* وقتی چک‌باکس فعال باشد، شکل دکمه به ضربدر تبدیل می‌شود */
+.nav-toggle-input:checked ~ .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle-input:checked ~ .nav-toggle span:nth-child(2) { opacity: 0; }
+.nav-toggle-input:checked ~ .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.nav-toggle-input:focus-visible ~ .nav-toggle {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* -----------------------------------------------------------
+   4) بخش خانه — Hero با پس‌زمینه چرخ‌دنده‌ای متحرک
+----------------------------------------------------------- */
+.hero {
+  min-height: calc(100vh - 92px);
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--color-primary-soft) 35%, transparent), transparent 55%),
+    linear-gradient(160deg, var(--color-primary) 0%, #012338 55%, #01141f 100%);
+  color: var(--color-text-on-dark);
+  overflow: hidden;
+}
+
+.gear-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.gear {
+  position: absolute;
+  width: var(--size, 120px);
+  height: var(--size, 120px);
+  top: var(--top, 10%);
+  right: var(--right, 10%);
+  opacity: var(--op, 0.2);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: spin linear infinite;
+  animation-duration: var(--dur, 30s);
+}
+
+.gear.spin-reverse { animation-direction: reverse; }
+
+.gear.gear-bold   { color: var(--color-accent); }
+.gear.gear-faint  { color: var(--color-primary-soft); }
+.gear.gear-cream  { color: var(--papaya-whip); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 48px;
+  width: 100%;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--papaya-whip) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--papaya-whip) 30%, transparent);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  margin-bottom: 22px;
+  color: var(--papaya-whip);
+}
+
+.hero-eyebrow .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--brick-red);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+}
+
+.hero-title {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.35;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.hero-title span { color: var(--steel-blue); }
+
+.hero-desc {
+  color: color-mix(in srgb, var(--papaya-whip) 85%, transparent);
+  max-width: 560px;
+  font-size: 1.08rem;
+  margin-bottom: 34px;
+}
+
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 46px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.btn:hover { transform: translateY(-3px); }
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.btn-primary:hover { background: var(--color-accent-strong); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--papaya-whip);
+  border-color: color-mix(in srgb, var(--papaya-whip) 45%, transparent);
+}
+.btn-ghost:hover { background: color-mix(in srgb, var(--papaya-whip) 12%, transparent); }
+
+.hero-stats {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.hero-stats .stat-num {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #fff;
+}
+.hero-stats .stat-label {
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--papaya-whip) 70%, transparent);
+}
+
+.hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-emblem {
+  position: relative;
+  width: min(340px, 80%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--papaya-whip) 12%, transparent), transparent 70%);
+  animation: floatY 5s ease-in-out infinite;
+}
+
+.hero-emblem::before {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--steel-blue) 55%, transparent);
+  animation: spin 40s linear infinite;
+}
+
+.hero-emblem::after {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--papaya-whip) 25%, transparent);
+  animation: spin 60s linear infinite reverse;
+}
+
+.hero-emblem img {
+  width: 68%;
+  filter: drop-shadow(0 14px 30px rgba(0,0,0,0.45));
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 28px;
+  right: 50%;
+  transform: translateX(50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in srgb, var(--papaya-whip) 70%, transparent);
+  font-size: 0.75rem;
+  z-index: 2;
+}
+
+.scroll-cue .chevron {
+  width: 10px; height: 10px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  animation: chevronBounce 1.6s ease-in-out infinite;
+}
+
+@keyframes chevronBounce {
+  0%, 100% { transform: rotate(-45deg) translate(0,0); opacity: 0.4; }
+  50% { transform: rotate(-45deg) translate(-6px,-6px); opacity: 1; }
+}
+
+/* -----------------------------------------------------------
+   5) بخش درباره دانشگاه
+----------------------------------------------------------- */
+.about { background: var(--color-bg); }
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+.about-text p { color: var(--color-text-soft); margin-bottom: 18px; font-size: 1.03rem; }
+.about-text p strong { color: var(--color-primary); }
+
+.about-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(155deg, var(--color-primary) 0%, #012338 100%);
+  border-radius: var(--radius-lg);
+  min-height: 340px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.about-media::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--papaya-whip) 5%, transparent) 0 2px, transparent 2px 22px);
+}
+
+.about-media img {
+  position: relative;
+  width: 56%;
+  filter: drop-shadow(0 10px 24px rgba(0,0,0,0.5));
+  animation: floatY 6s ease-in-out infinite;
+}
+
+.stats-grid {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.stat-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  padding: 26px 20px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.stat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+
+.stat-card .num {
+  font-size: 2.1rem;
+  font-weight: 900;
+  color: var(--color-accent);
+  display: block;
+}
+
+.stat-card .label {
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+
+/* -----------------------------------------------------------
+   6) بخش دانشکده‌ها
+----------------------------------------------------------- */
+.faculties { background: var(--color-surface-alt); }
+
+.faculty-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+}
+
+.faculty-card {
+  flex: 1 1 240px;
+  position: relative;
+  background: var(--color-card-bg);
+  border-radius: var(--radius-md);
+  padding: 34px 24px;
+  border: 1px solid var(--color-card-border);
+  overflow: visible; /* مهم: تا آیکون دانشکده هنگام انیمیشن هاور، هیچ‌وقت بریده نشه */
+  cursor: default;
+  transition: transform var(--transition-med), box-shadow var(--transition-med), z-index 0s;
+  z-index: 1;
+}
+
+.faculty-card:hover {
+  transform: translateY(-12px) scale(1.07);
+  box-shadow: var(--shadow-lg);
+  z-index: 5;
+}
+
+.faculty-icon {
+  width: 66px;
+  height: 66px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-primary-soft) 20%, transparent);
+  color: var(--color-primary);
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 2; /* آیکون همیشه بالای هر لایه دیگری بمونه */
+  transition: transform var(--transition-med), background var(--transition-med), color var(--transition-med);
+}
+
+.faculty-card:hover .faculty-icon {
+  background: var(--color-accent);
+  color: #fff;
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.faculty-icon svg { width: 32px; height: 32px; }
+
+.faculty-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 10px;
+}
+
+.faculty-card p {
+  color: var(--color-text-soft);
+  font-size: 0.95rem;
+}
+
+.faculty-card .card-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary-soft) 22%, transparent), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--transition-med);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.faculty-card:hover .card-shine { opacity: 1; }
+
+/* -----------------------------------------------------------
+   7) بخش تماس با ما — نقشه با محو شدن تدریجی
+----------------------------------------------------------- */
+.contact { background: var(--color-bg); }
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 48px;
+  align-items: stretch;
+}
+
+.map-link {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 380px;
+  box-shadow: var(--shadow-lg);
+}
+
+.map-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.map-link:hover img { transform: scale(1.06); }
+
+.map-badge {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-accent);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.map-link:hover .map-badge {
+  background: var(--color-accent-strong);
+  transform: translateY(-4px);
+}
+
+.map-badge svg { width: 16px; height: 16px; }
+
+.map-pin-pulse {
+  position: absolute;
+  top: 38%;
+  left: 20%;
+  width: 18px;
+  height: 18px;
+}
+
+.map-pin-pulse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--brick-red);
+  animation: pinPulse 2s ease-out infinite;
+}
+
+@keyframes pinPulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.contact-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.contact-card:hover { transform: translateX(-4px); box-shadow: var(--shadow-md); }
+
+.contact-icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contact-icon svg { width: 22px; height: 22px; }
+
+.contact-card h4 { font-size: 1rem; margin-bottom: 4px; }
+.contact-card p, .contact-card a { color: var(--color-text-soft); font-size: 0.94rem; }
+.contact-card a:hover { color: var(--color-accent); }
+
+/* -----------------------------------------------------------
+   8) فوتر
+----------------------------------------------------------- */
+.site-footer {
+  background: var(--color-footer-bg);
+  color: var(--color-footer-text);
+  padding: 56px 0 26px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-footer-text) 20%, transparent);
+}
+
+.footer-brand { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.footer-brand img { height: 46px; }
+.footer-brand strong { font-size: 1.05rem; }
+
+.footer-desc {
+  color: color-mix(in srgb, var(--color-footer-text) 75%, transparent);
+  font-size: 0.92rem;
+  max-width: 320px;
+}
+
+.footer-col h5 {
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+  color: var(--color-footer-text);
+}
+
+.footer-col ul { display: flex; flex-direction: column; gap: 10px; }
+.footer-col a {
+  color: color-mix(in srgb, var(--color-footer-text) 78%, transparent);
+  font-size: 0.9rem;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+  display: inline-block;
+}
+.footer-col a:hover { color: #fff; transform: translateX(-4px); }
+
+.social-row { display: flex; gap: 10px; margin-top: 6px; }
+
+.social-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--color-footer-text) 14%, transparent);
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+.social-btn svg {
+    width: 18px;
+    height: 18px;
+    position: relative;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0 auto;
+    display: block;
+  }
+.social-btn:hover { background: var(--color-primary-soft); transform: translateY(-4px); }
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 22px;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, var(--color-footer-text) 65%, transparent);
+}
+
+/* -----------------------------------------------------------
+   9) واکنش‌گرا + افکت ورود هنگام اسکرول
+----------------------------------------------------------- */
+/* پیش‌فرض: کاملاً نمایان (بدون جاوااسکریپت نمی‌توان اسکرول را گوش داد،
+   پس مطمئن می‌شویم محتوا در مرورگرهای بدون پشتیبانی همیشه دیده می‌شود). */
+.reveal { opacity: 1; transform: none; }
+
+/* در مرورگرهایی که از Scroll-driven Animations پشتیبانی می‌کنند (Chrome/Edge جدید)،
+   عناصر هنگام ورود به دید هنگام اسکرول به‌آرامی ظاهر می‌شوند — کاملاً با CSS خالص. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    animation: revealIn linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+}
+
+@keyframes revealIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 980px) {
+  .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  .hero-desc { margin-inline: auto; }
+  .hero-actions, .hero-stats { justify-content: center; }
+  .hero-visual { order: -1; }
+  .about-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .map-link { min-height: 300px; }
+  .map-link img { mask-image: none; -webkit-mask-image: none; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .main-nav {
+    position: fixed;
+    top: 72px;
+    inset-inline: 0;
+    background: var(--color-header-bg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height var(--transition-med);
+  }
+  .nav-toggle-input:checked ~ .main-nav { max-height: 340px; }
+  .main-nav ul { flex-direction: column; padding: 10px 24px 22px; align-items: stretch; }
+  .main-nav a { text-align: center; }
+  .nav-toggle { display: flex; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  section { padding: 68px 0; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .btn { justify-content: center; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+}
